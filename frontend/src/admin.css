@@ -5,7 +5,7 @@
 }
 #admin-app .top-bar,
 .admin-table {
-  max-width: 50%;
+  max-width: 60%;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
@@ -54,7 +54,7 @@
 .admin-table tbody tr.selected { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
 
 .col-check { width: 32px; }
-.col-key { width: 180px; }
+.col-key { width: 240px; }
 .col-size { width: 80px; text-align: right; white-space: nowrap; }
 .col-pw { width: 140px; white-space: nowrap; }
 .col-share { width: 200px; white-space: nowrap; }
@@ -74,8 +74,14 @@
 }
 .link-btn:hover { text-decoration: underline; }
 
-.row-actions { display: inline-flex; gap: 4px; }
-.icon-btn.small { padding: 4px; min-width: 0; line-height: 1; }
+.row-actions {
+  display: inline-flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.admin-table tbody tr:hover .row-actions { opacity: 1; }
+.icon-btn.small { padding: 4px; min-width: 0; line-height: 1; border: 1px solid transparent; }
 .icon-btn.small svg { display: block; }
 
 .pw-val {
@@ -110,8 +116,8 @@
 }
 .admin-table a.note-link:hover { text-decoration: underline; }
 
-.icon-btn.danger { color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, transparent); }
-.icon-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 10%, var(--bg)); }
+.icon-btn.danger { color: var(--error); border-color: transparent; }
+.icon-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 10%, var(--bg)); color: var(--error); border-color: transparent; }
 .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 #btn-delete { position: relative; }

@@ -317,33 +317,39 @@ html[data-theme="dark"] .editor-card {
 }
 .modal .input-wrap {
   position: relative;
-  display: flex;
-  align-items: stretch;
+  display: block;
+  width: 100%;
 }
 .modal .input-wrap + .input-wrap { margin-top: 8px; }
 .modal .input-wrap.hidden { display: none; }
 .modal .input-wrap input {
-  padding-right: 40px;
+  width: 100%;
+  padding: 8px 40px 8px 10px;
+  box-sizing: border-box;
 }
-.eye-btn {
+.modal .input-wrap .eye-btn {
   position: absolute;
-  right: 2px;
-  top: 2px;
-  bottom: 2px;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 28px;
+  width: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0 8px;
+  padding: 0;
+  margin: 0;
   color: var(--fg-muted);
   opacity: 0.65;
-  border-radius: 2px;
+  border-radius: 3px;
+  z-index: 2;
 }
-.eye-btn svg { display: block; }
-.eye-btn:hover { opacity: 1; background: var(--hover-bg); }
-.eye-btn.active { opacity: 1; color: var(--accent); }
+.modal .input-wrap .eye-btn svg { display: block; }
+.modal .input-wrap .eye-btn:hover { opacity: 1; color: var(--fg); background: transparent; }
+.modal .input-wrap .eye-btn.active { opacity: 1; color: var(--accent); }
 
 .modal-error {
   margin-top: 8px;
