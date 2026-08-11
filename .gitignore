@@ -1,67 +1,48 @@
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
-.vscode/
-
-### Node / frontend ###
+# --- Node / bun ---
 node_modules/
+frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+bun.lock
 
-### FE assets copied at docker build time ###
-src/main/resources/static/*
-!src/main/resources/static/.gitkeep
+# Compiled binary from `bun build --compile`
+dist/
+/notepad
 
-### DB / data ###
+# --- DB / data ---
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 
-### Env / secrets ###
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+out/
+.DS_Store
+Thumbs.db
+
+# --- Env / secrets ---
 .env
 .env.local
 .env.*.local
 
-### Logs / OS ###
+# --- Logs ---
 *.log
-.DS_Store
-Thumbs.db
-### FE: stale tsc byproducts (Vite bundles from .ts) ###
+
+# --- Old Kotlin BE leftovers (should not exist on lite branch, guard anyway) ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- FE: stale tsc byproducts (Vite bundles from .ts) ---
 frontend/src/*.js

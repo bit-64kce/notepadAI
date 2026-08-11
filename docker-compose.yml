@@ -1,7 +1,7 @@
 services:
   notepad:
     build: .
-    image: notepad:latest
+    image: notepad-lite:latest
     container_name: notepad
     restart: unless-stopped
     ports:
@@ -9,13 +9,10 @@ services:
     volumes:
       - notepad-data:/data
     environment:
-      DB_URL: jdbc:sqlite:/data/note.db
-      # REQUIRED. Refuses to start if unset or equal to the leaked repo default.
-      # Generate once with:  openssl rand -hex 32
+      DB_PATH: /data/note.db
       SESSION_SIGN_KEY: ${SESSION_SIGN_KEY:?set SESSION_SIGN_KEY to a random hex string, e.g. $(openssl rand -hex 32)}
-      # Optional. Enables /admin page. Leave unset to disable.
       NOTEPAD_ADMIN_PW: ${NOTEPAD_ADMIN_PW:-}
-      # ktor.deployment.environment: prod   # uncomment to enable secure cookies (needs HTTPS)
+      # NODE_ENV: production   # already default via image ENV, override to "development" for local
 
 volumes:
   notepad-data:

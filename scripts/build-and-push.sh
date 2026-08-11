@@ -14,9 +14,9 @@ BUILDER="notepad-builder"
 
 cd "$(dirname "$0")/.."
 
-VERSION=$(./gradlew -q :properties | awk '/^version:/ {print $2}')
+VERSION=$(node -e "console.log(require('./package.json').version || 'dev')" 2>/dev/null || echo "dev")
 if [[ -z "$VERSION" ]]; then
-  echo "Could not read project version from gradle." >&2
+  echo "Could not read version from package.json." >&2
   exit 1
 fi
 
