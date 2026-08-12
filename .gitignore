@@ -42,7 +42,6 @@ Thumbs.db
 # --- Old Kotlin BE leftovers (should not exist on lite branch, guard anyway) ---
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 
 # --- FE: stale tsc byproducts (Vite bundles from .ts) ---
 frontend/src/*.js

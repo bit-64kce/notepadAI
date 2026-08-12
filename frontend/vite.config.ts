@@ -3,19 +3,18 @@ import httpProxy from 'http-proxy';
 import { resolve } from 'path';
 import { readFileSync } from 'fs';
 
-// Ktor backend
+// Bun backend
 const BACKEND = 'http://localhost:8080';
 
-// Pull version from top-level build.gradle.kts so FE badge stays in sync
+// Pull version from the root package.json so the FE badge stays in sync
 function readAppVersion(): string {
   // 1. Explicit env var (Docker build passes APP_VERSION build-arg)
   const envV = process.env['APP_VERSION']?.trim();
   if (envV) return envV;
-  // 2. Fallback: parse from top-level build.gradle.kts (local dev)
+  // 2. Fallback: root package.json (local dev)
   try {
-    const gradle = readFileSync(resolve(__dirname, '..', 'build.gradle.kts'), 'utf8');
-    const m = gradle.match(/^\s*version\s*=\s*"([^"]+)"/m);
-    return m?.[1] ?? '0.0.0';
+    const pkg = readFileSync(resolve(__dirname, '..', 'package.json'), 'utf8');
+    return JSON.parse(pkg).version ?? '0.0.0';
   } catch { return '0.0.0'; }
 }
 const APP_VERSION = readAppVersion();
