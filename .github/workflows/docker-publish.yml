@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Image tag to publish (overrides version from build.gradle.kts). Leave empty to use gradle version.'
+        description: 'Image tag to publish (overrides version from package.json). Leave empty to use package.json version.'
         required: false
         default: ''
 
