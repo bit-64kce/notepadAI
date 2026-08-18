@@ -60,6 +60,7 @@ Open a URL, start typing — your text is saved automatically and synced to any 
 | `DB_PATH`                     | No (`/data/note.db` in Docker) | SQLite file path.                                                                                          |
 | `PORT`                        | No (`8080`)                 | TCP port to listen on.                                                                                     |
 | `NODE_ENV`                    | No (`production` in Docker) | Set to `production` to enable the `Secure` cookie flag (requires HTTPS).                                    |
+| `STATIC_ROOT`                 | No (auto-detected)          | Override the frontend build directory. Defaults to `frontend/dist` next to the source or the executable.   |
 
 ### 3. Run with Docker
 

@@ -16,12 +16,17 @@ RUN bun run build
 
 # ---------- Stage 2: compile server ----------
 # Bun's --compile bakes the runtime + code into a static binary.
+# Stay on the builder's arch (no QEMU) and cross-compile via --target instead.
 FROM --platform=$BUILDPLATFORM oven/bun:1.3-alpine AS be-build
+ARG TARGETARCH
 WORKDIR /src
 COPY package.json tsconfig.json ./
 COPY server ./server
 COPY --from=fe-build /fe/dist ./frontend/dist
-RUN bun build server/index.ts --compile --outfile /out/notepad
+RUN BUN_ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
+ && bun build server/index.ts --compile \
+      --target=bun-linux-${BUN_ARCH}-musl \
+      --outfile /out/notepad
 
 # ---------- Stage 3: runtime ----------
 FROM alpine:3.20

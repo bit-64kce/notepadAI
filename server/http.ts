@@ -1,5 +1,7 @@
 // HTTP helpers: JSON responses, error type, per-IP rate limiting, static assets.
 
+import { dirname } from 'path';
+
 export interface WsData { noteKey: string; ip: string }
 
 export class HttpError extends Error {
@@ -49,7 +51,12 @@ setInterval(() => {
 }, 60_000).unref();
 
 // ---------- Static assets ----------
-const STATIC_ROOT = new URL('../frontend/dist/', import.meta.url).pathname;
+// In a `bun build --compile` binary import.meta.dir is the virtual /$bunfs/root,
+// so assets must be resolved next to the executable instead.
+const STATIC_ROOT = process.env['STATIC_ROOT']?.replace(/\/?$/, '/')
+  ?? (import.meta.dir.startsWith('/$bunfs')
+    ? `${dirname(process.execPath)}/frontend/dist/`
+    : new URL('../frontend/dist/', import.meta.url).pathname);
 
 export async function serveStatic(pathname: string): Promise<Response | null> {
   const rel = pathname.replace(/^\/+/, '') || 'index.html';
