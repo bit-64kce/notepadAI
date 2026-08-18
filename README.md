@@ -1,4 +1,4 @@
-# Notepad — Lite
+# Notepad
 
 A minimal, self-hosted online notepad.
 Open a URL, start typing — your text is saved automatically and synced to any tab pointing at the same URL.
@@ -70,7 +70,7 @@ docker run -d --name notepad \
   -v $HOME/notepad-data:/data \
   -e SESSION_SIGN_KEY=$(openssl rand -hex 32) \
   -e NOTEPAD_ADMIN_PW=change-me \
-  notepad-lite:latest
+  notepad:latest
 ```
 
 Notepad at http://localhost:8080, admin at http://localhost:8080/admin.
@@ -80,7 +80,7 @@ Notepad at http://localhost:8080, admin at http://localhost:8080/admin.
 ```yaml
 services:
   notepad:
-    image: notepad-lite:latest
+    image: notepad:latest
     restart: unless-stopped
     ports: ["8080:8080"]
     volumes:
@@ -93,7 +93,7 @@ services:
 ### 5. Build your own image
 
 ```bash
-docker build -t notepad-lite:local .
+docker build -t notepad:local .
 ```
 
 ### 6. Run locally without Docker

@@ -1,7 +1,7 @@
 services:
   notepad:
     build: .
-    image: notepad-lite:latest
+    image: notepad:latest
     container_name: notepad
     restart: unless-stopped
     ports:
