@@ -3,9 +3,11 @@
 A minimal, self-hosted online notepad.
 Open a URL, start typing — your text is saved automatically and synced to any tab pointing at the same URL.
 
-**Bun** single-file server · **Vite + TypeScript** frontend · **SQLite** storage · ships as a single static binary in a small Docker image.
+[Demo](https://note.showcase.gleeze.com) *Note: The data of the demo will be wiped on an ad-hoc basis*
 
-> This is the `lite` branch. The `master` branch runs the same features on Ktor/Kotlin. Feature parity, same wire protocol, same session cookie contract — only the backend implementation differs.
+**Bun** server · **Vite + TypeScript** frontend · **SQLite** storage · ships as a single static binary in a small Docker image.
+
+> The `ktor-BE` branch runs the same features on Ktor/Kotlin. Feature parity, same wire protocol, same session cookie contract — only the backend implementation differs.
 
 ---
 
