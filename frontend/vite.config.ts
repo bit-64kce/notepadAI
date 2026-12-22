@@ -32,6 +32,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         admin: resolve(__dirname, 'admin.html'),
+        aiMode: resolve(__dirname, 'ai-mode.html'),
       },
     },
   },

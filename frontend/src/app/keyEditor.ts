@@ -25,7 +25,7 @@ export function initKeyEditor() {
     }
     // Flush any pending edit to old key first
     clearSaveTimer();
-    if (ws.send(el.editor.value)) setStatus('saved');
+    if (ws.send(el.editor.value)) setStatus('saving');
     try {
       await setNoteKey(next);
       const oldKey = state.note.noteKey;

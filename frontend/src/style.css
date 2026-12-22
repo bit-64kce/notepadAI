@@ -148,6 +148,28 @@ html[data-theme="dark"] body {
 .icon-btn .t-small { font-size: 11px; }
 .icon-btn .t-big   { font-size: 15px; margin-left: 1px; font-weight: 600; }
 
+.ai-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  margin-left: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.ai-mode-btn:hover {
+  filter: brightness(0.92);
+}
+
 .popover { position: relative; }
 .popover[open] > .icon-btn {
   background: var(--hover-bg);

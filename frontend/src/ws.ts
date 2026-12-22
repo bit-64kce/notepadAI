@@ -8,8 +8,16 @@ export class NoteSocket {
   private closedByUser = false;
   private authFailed = false;
   private pending?: string;
+  private listeners = new Set<(text: string) => void>();
   onState: (s: WsState) => void = () => {};
   onMessage: (text: string) => void = () => {};
+
+  listen(handler: (text: string) => void): () => void {
+    this.listeners.add(handler);
+    return () => {
+      this.listeners.delete(handler);
+    };
+  }
 
   connect(noteKey: string): void {
     this.closedByUser = false;
@@ -35,7 +43,11 @@ export class NoteSocket {
         try { s.send(p); } catch { this.pending = p; }
       }
     };
-    s.onmessage = (e) => this.onMessage(String(e.data));
+    s.onmessage = (e) => {
+      const msg = String(e.data);
+      this.onMessage(msg);
+      for (const listener of this.listeners) listener(msg);
+    };
     s.onerror = () => {};
     s.onclose = (e) => {
       // 1008 = policy violation (session mismatch) — don't retry

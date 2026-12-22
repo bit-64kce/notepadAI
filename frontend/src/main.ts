@@ -1,11 +1,11 @@
 import { icons } from './icons';
 import { loadOrCreate, loadShare, type Note } from './api';
 import { el, KEY_PATTERN, syncAriaLabels } from './app/dom';
-import { state, ws, clearSaveTimer, setSaveTimer } from './app/state';
+import { state, ws, saveTimer, clearSaveTimer, setSaveTimer } from './app/state';
 import {
   applyNoteSettings, initEditorUI, scheduleStats, setUpdated, updateStats,
 } from './app/editor';
-import { setStatus, updateTitle } from './app/status';
+import { setStatus, showToast, updateTitle } from './app/status';
 import { initPasswordModal, openModal, updatePwdIndicator } from './app/passwordModal';
 import { initViewMenu } from './app/viewAs';
 import { initShare } from './app/share';
@@ -31,23 +31,50 @@ initShare();
 initKeyEditor();
 syncAriaLabels();
 
+document.getElementById('btn-ai-mode')?.addEventListener('click', () => {
+  location.href = '/ai-mode.html';
+});
+
 // ---------- WS wiring ----------
+let unackedSaves = 0;
+
 ws.onState = (s) => {
-  if (s === 'closed') setStatus('closed');
-  else if (s === 'unauthorized') setStatus('unauthorized');
-  else if (s === 'open' && (el.status.textContent === 'offline' || el.status.textContent === 'session expired')) {
+  if (s === 'connecting') {
+    unackedSaves = 0;
+  } else if (s === 'closed') {
+    unackedSaves = 0;
+    setStatus('closed');
+  } else if (s === 'unauthorized') {
+    unackedSaves = 0;
+    setStatus('unauthorized');
+  } else if (s === 'open' && (el.status.textContent === 'offline' || el.status.textContent === 'session expired')) {
     setStatus('');
   }
 };
 
+ws.listen((msg) => {
+  if (msg === 'ok') {
+    if (unackedSaves > 0) unackedSaves--;
+    if (unackedSaves === 0 && saveTimer === undefined) {
+      setStatus('saved');
+      if (state.note) {
+        state.note.lastUpdateTs = new Date().toISOString();
+        setUpdated(state.note.lastUpdateTs);
+      }
+    }
+  } else if (msg.startsWith('err:')) {
+    if (unackedSaves > 0) unackedSaves--;
+    console.error('[ws]', msg);
+    showToast(msg.slice(4));
+    if (unackedSaves === 0 && saveTimer === undefined) setStatus('');
+  }
+});
+
 function persist() {
   const text = el.editor.value;
   if (ws.send(text)) {
-    setStatus('saved');
-    if (state.note) {
-      state.note.lastUpdateTs = new Date().toISOString();
-      setUpdated(state.note.lastUpdateTs);
-    }
+    unackedSaves++;
+    setStatus('saving');
   } else {
     setStatus('closed');
   }

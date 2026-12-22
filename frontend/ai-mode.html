@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notepad — AI Mode</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/ai-mode.css" />
+  </head>
+  <body>
+    <div id="ai-app">
+      <header class="top-bar">
+        <div class="brand"><span class="brand-icon" id="brand-icon"></span>Notepad · AI Mode</div>
+        <div class="spacer"></div>
+        <nav class="toolbar">
+          <button id="btn-theme-toggle" class="icon-btn" type="button" data-tooltip="Toggle dark mode" aria-label="Toggle dark mode"></button>
+          <a href="/" class="back-link">Back to Notepad</a>
+        </nav>
+      </header>
+
+      <main class="ai-main">
+        <div class="ai-hero">
+          <span class="ai-badge">AI Mode</span>
+          <h1>Pick the kind of essay</h1>
+          <p class="ai-subtitle">Choose a format from the catalog below to get started.</p>
+        </div>
+
+        <section class="catalog-grid" id="essay-catalog" role="radiogroup" aria-label="Essay type catalog">
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="narrative" data-essay-name="Narrative">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Narrative</h2>
+            <p class="essay-card-desc">Tell a story with a clear sequence of events, characters, and a meaningful takeaway.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="argumentative" data-essay-name="Argumentative / Persuasive">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Argumentative / Persuasive</h2>
+            <p class="essay-card-desc">Take a clear stance, support it with evidence and reasoning, and address counterarguments.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="expository" data-essay-name="Expository / Explanatory">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Expository / Explanatory</h2>
+            <p class="essay-card-desc">Explain a topic objectively with facts, definitions, and a logical breakdown.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="descriptive" data-essay-name="Descriptive">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Descriptive</h2>
+            <p class="essay-card-desc">Paint a vivid picture of a person, place, object, or experience using sensory detail.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="compare-contrast" data-essay-name="Compare &amp; Contrast">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Compare &amp; Contrast</h2>
+            <p class="essay-card-desc">Examine the similarities and differences between two or more subjects or ideas.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="cause-effect" data-essay-name="Cause &amp; Effect">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Cause &amp; Effect</h2>
+            <p class="essay-card-desc">Trace why something happened and explore its short- and long-term consequences.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="problem-solution" data-essay-name="Problem / Solution">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Problem / Solution</h2>
+            <p class="essay-card-desc">Define a specific issue, evaluate options, and propose a practical resolution.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="reflective" data-essay-name="Reflective">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Reflective</h2>
+            <p class="essay-card-desc">Look back on an experience or idea and analyze what you learned from it.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="critical-analysis" data-essay-name="Critical Analysis / Review">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Critical Analysis / Review</h2>
+            <p class="essay-card-desc">Evaluate a work, argument, or media piece by examining its structure, craft, and merit.</p>
+          </button>
+
+          <button type="button" class="essay-card" role="radio" aria-checked="false" data-essay-id="personal-oped" data-essay-name="Personal Essay / Op-ed">
+            <span class="essay-card-check" aria-hidden="true"></span>
+            <h2 class="essay-card-title">Personal Essay / Op-ed</h2>
+            <p class="essay-card-desc">Blend personal voice and perspective with commentary on a broader cultural or timely issue.</p>
+          </button>
+        </section>
+
+        <div class="ai-action-bar">
+          <div class="ai-selection-summary">
+            <span class="muted">Selected:</span>
+            <strong id="selected-label">None</strong>
+          </div>
+          <div class="ai-action-buttons">
+            <button type="button" id="btn-clear" class="ghost" disabled>Clear</button>
+            <button type="button" id="btn-continue" class="ai-continue-btn" disabled>Continue</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/ai-mode.ts"></script>
+  </body>
+</html>
