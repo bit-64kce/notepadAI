@@ -1,6 +1,7 @@
 import { icons } from '../icons';
 import { el } from './dom';
 import { state } from './state';
+import { getEditorValue } from './codeEditor';
 
 let markdownReady: Promise<(src: string) => string> | null = null;
 function loadMarkdown() {
@@ -35,13 +36,13 @@ function openBlob(content: string, mime: string) {
 }
 
 function openViewRaw() {
-  openBlob(el.editor.value, 'text/plain;charset=utf-8');
+  openBlob(getEditorValue(), 'text/plain;charset=utf-8');
 }
 
 async function openViewMarkdown() {
   const parse = await loadMarkdown();
   const title = (state.note?.noteKey ?? 'note') + ' — markdown';
-  const body = parse(el.editor.value);
+  const body = parse(getEditorValue());
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
 <style>
   body{font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:780px;margin:40px auto;padding:0 20px;color:#333}

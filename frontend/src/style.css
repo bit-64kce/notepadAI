@@ -257,35 +257,51 @@ html[data-theme="dark"] .editor-card {
   min-height: 0;
   overflow: hidden;
 }
-.gutter {
-  flex: 0 0 auto;
-  padding: 24px 10px 24px 16px;
-  text-align: right;
-  color: var(--fg-dim);
-  background: var(--bg-gutter);
-  border-right: 1px solid var(--border);
-  font: var(--editor-size)/1.55 var(--editor-font);
-  user-select: none;
-  overflow: hidden;
-  white-space: pre;
-  min-width: 3ch;
-  box-sizing: border-box;
-}
-.gutter-inner { will-change: transform; }
 .editor {
   flex: 1 1 auto;
-  width: 100%;
-  border: none;
-  outline: none;
-  resize: none;
-  padding: 24px 28px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: transparent;
   color: var(--fg);
   font: var(--editor-size)/1.55 var(--editor-font);
   caret-color: var(--fg-muted);
-  overflow: auto;
 }
-.editor::placeholder { color: var(--fg-dim); font-style: italic; }
+.editor .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--fg);
+  font: var(--editor-size)/1.55 var(--editor-font);
+}
+.editor .cm-editor.cm-focused { outline: none; }
+.editor .cm-editor .cm-scroller {
+  font: var(--editor-size)/1.55 var(--editor-font);
+  caret-color: var(--fg-muted);
+}
+.editor .cm-editor .cm-content {
+  padding: 24px 28px;
+  caret-color: var(--fg-muted);
+}
+.editor .cm-editor .cm-line {
+  padding: 0;
+}
+.editor .cm-editor .cm-gutters {
+  background: var(--bg-gutter);
+  color: var(--fg-dim);
+  border-right: 1px solid var(--border);
+  font: var(--editor-size)/1.55 var(--editor-font);
+}
+.editor .cm-editor .cm-placeholder {
+  color: var(--fg-dim);
+  font-style: italic;
+}
+.editor .cm-editor .cm-live-bold {
+  font-weight: 700;
+}
+.editor .cm-editor .cm-live-size,
+.editor .cm-editor .cm-live-font {
+  line-height: 1.55;
+}
 
 /* ---------- bottom bar ---------- */
 .bottom-bar {
@@ -457,17 +473,3 @@ body.share-mode .editor { caret-color: transparent; }
 [data-tooltip]:hover::after,
 [data-tooltip]:focus-visible::after { opacity: 1; }
 
-/* Hidden mirror for wrap-aware line-height measurement */
-.measure {
-  position: absolute;
-  visibility: hidden;
-  top: -9999px;
-  left: -9999px;
-  padding: 0;
-  border: 0;
-  font: var(--editor-size)/1.55 var(--editor-font);
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  box-sizing: content-box;
-}
-.gutter-inner > div { text-align: right; line-height: inherit; }

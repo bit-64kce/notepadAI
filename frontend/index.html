@@ -63,6 +63,7 @@
               <button data-size="48" type="button">48</button>
             </div>
           </details>
+          <button id="btn-bold" class="icon-btn" data-tooltip="Bold" type="button"></button>
           <button id="btn-wrap" class="icon-btn" data-tooltip="Wrap long lines"></button>
           <button id="btn-linenr" class="icon-btn" data-tooltip="Toggle line numbers"></button>
           <button id="btn-theme" class="icon-btn" data-tooltip="Toggle dark mode"></button>
@@ -78,18 +79,8 @@
       </header>
 
       <div class="editor-card">
-        <div class="editor-wrap">
-          <div id="gutter" class="gutter" aria-hidden="true"><div id="gutter-inner" class="gutter-inner"></div></div>
-          <textarea
-            id="editor"
-            class="editor"
-            spellcheck="false"
-            autocapitalize="off"
-            autocorrect="off"
-            wrap="off"
-            placeholder="Start typing…"
-          ></textarea>
-          <div id="measure" class="measure" aria-hidden="true"></div>
+        <div class="editor-wrap" id="editor-wrap">
+          <div id="editor" class="editor"></div>
         </div>
 
         <footer class="bottom-bar">

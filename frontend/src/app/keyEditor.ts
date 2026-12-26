@@ -4,6 +4,7 @@ import { el, KEY_PATTERN } from './dom';
 import { state, ws, clearSaveTimer } from './state';
 import { setStatus, updateTitle } from './status';
 import { renameNoteSettings } from './settings';
+import { getEditorValue } from './codeEditor';
 
 export function initKeyEditor() {
   el.btnEditKey.innerHTML = icons.pencil;
@@ -25,7 +26,7 @@ export function initKeyEditor() {
     }
     // Flush any pending edit to old key first
     clearSaveTimer();
-    if (ws.send(el.editor.value)) setStatus('saving');
+    if (ws.send(getEditorValue())) setStatus('saving');
     try {
       await setNoteKey(next);
       const oldKey = state.note.noteKey;

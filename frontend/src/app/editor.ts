@@ -5,25 +5,17 @@ import {
   FONT_KEY, LINENR_KEY, SIZE_KEY, THEME_KEY, WRAP_KEY,
   readNoteSettings, saveNoteSettings, withSuppressed,
 } from './settings';
-
-const FONTS: Record<string, string> = {
-  mono: "'Menlo', 'Consolas', 'Monaco', monospace",
-  sfmono: "'SF Mono', 'SFMono-Regular', ui-monospace, monospace",
-  jetbrains: "'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace",
-  firacode: "'Fira Code', Menlo, Consolas, monospace",
-  cascadia: "'Cascadia Code', 'Cascadia Mono', Consolas, monospace",
-  courier: "'Courier New', Courier, monospace",
-  sans: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-  system: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-  arial: "Arial, sans-serif",
-  verdana: "Verdana, Geneva, sans-serif",
-  tahoma: "Tahoma, Geneva, sans-serif",
-  trebuchet: "'Trebuchet MS', sans-serif",
-  serif: "Georgia, 'Times New Roman', serif",
-  times: "'Times New Roman', Times, serif",
-  garamond: "Garamond, 'EB Garamond', Georgia, serif",
-  palatino: "'Palatino Linotype', 'Book Antiqua', Palatino, serif",
-};
+import {
+  EDITOR_FONTS,
+  applyEditorFont,
+  applyEditorSize,
+  getEditorValue,
+  hasEditorSelection,
+  refreshEditorLayout,
+  setEditorLineNumbers,
+  setEditorWrap,
+  toggleEditorBold,
+} from './codeEditor';
 
 function markActive(container: HTMLElement, attr: string, value: string) {
   container.querySelectorAll('button').forEach((b) => {
@@ -31,35 +23,14 @@ function markActive(container: HTMLElement, attr: string, value: string) {
   });
 }
 
-// ---------- gutter ----------
-export function renderGutter() {
-  const lines = el.editor.value.split('\n');
-  const n = Math.max(1, lines.length);
-  const wrap = el.editor.wrap === 'soft';
-  const cs = getComputedStyle(el.editor);
-  const contentW = el.editor.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  el.measure.style.font = cs.font;
-  el.measure.style.letterSpacing = cs.letterSpacing;
-  el.measure.style.tabSize = cs.tabSize;
-  el.measure.style.whiteSpace = wrap ? 'pre-wrap' : 'pre';
-  el.measure.style.width = wrap ? contentW + 'px' : 'auto';
-  let html = '';
-  for (let i = 0; i < n; i++) {
-    el.measure.textContent = lines[i] || ' ';
-    html += `<div style="height:${el.measure.offsetHeight}px">${i + 1}</div>`;
-  }
-  el.gutterInner.innerHTML = html;
-  el.gutter.style.minWidth = String(n).length + 1 + 'ch';
-}
-
 // ---------- appliers ----------
 export function applyFont(name: string) {
-  const stack = FONTS[name] ?? FONTS['mono'];
+  const stack = EDITOR_FONTS[name] ?? EDITOR_FONTS['mono'];
   editorWrap().style.setProperty('--editor-font', stack);
   localStorage.setItem(FONT_KEY, name);
   markActive(el.fontMenu, 'font', name);
   saveNoteSettings();
-  requestAnimationFrame(() => renderGutter());
+  requestAnimationFrame(() => refreshEditorLayout());
 }
 
 export function applySize(px: string) {
@@ -67,7 +38,7 @@ export function applySize(px: string) {
   localStorage.setItem(SIZE_KEY, px);
   markActive(el.sizeMenu, 'size', px);
   saveNoteSettings();
-  requestAnimationFrame(() => renderGutter());
+  requestAnimationFrame(() => refreshEditorLayout());
 }
 
 export function applyTheme(theme: 'light' | 'dark') {
@@ -79,7 +50,7 @@ export function applyTheme(theme: 'light' | 'dark') {
 }
 
 export function applyLineNumbers(on: boolean) {
-  el.gutter.style.display = on ? '' : 'none';
+  setEditorLineNumbers(on);
   localStorage.setItem(LINENR_KEY, on ? 'on' : 'off');
   el.btnLineNr.classList.toggle('active', on);
   el.btnLineNr.dataset['tooltip'] = on ? 'Hide line numbers' : 'Show line numbers';
@@ -87,13 +58,12 @@ export function applyLineNumbers(on: boolean) {
 }
 
 export function applyWrap(on: boolean) {
-  el.editor.wrap = on ? 'soft' : 'off';
-  el.editor.style.whiteSpace = on ? 'pre-wrap' : 'pre';
+  setEditorWrap(on);
   localStorage.setItem(WRAP_KEY, on ? 'on' : 'off');
   el.btnWrap.classList.toggle('active', on);
   el.btnWrap.dataset['tooltip'] = on ? 'Unwrap lines' : 'Wrap long lines';
   saveNoteSettings();
-  renderGutter();
+  requestAnimationFrame(() => refreshEditorLayout());
 }
 
 export function applyNoteSettings(k: string) {
@@ -109,13 +79,12 @@ export function applyNoteSettings(k: string) {
 
 // ---------- stats + updated timestamp ----------
 export function updateStats() {
-  const t = el.editor.value;
+  const t = getEditorValue();
   el.chars.textContent = String(t.length);
   const trimmed = t.trim();
   el.words.textContent = String(trimmed ? trimmed.split(/\s+/).length : 0);
   const lineCount = t ? t.split('\n').length : 1;
   el.lines.textContent = String(t ? lineCount : 0);
-  renderGutter();
 }
 
 let statsRaf = 0;
@@ -154,7 +123,21 @@ export function initEditorUI() {
   // Menu previews
   el.fontMenu.querySelectorAll<HTMLButtonElement>('button[data-font]').forEach((b) => {
     const key = b.dataset['font'];
-    if (key && FONTS[key]) b.style.fontFamily = FONTS[key];
+    if (key && EDITOR_FONTS[key]) b.style.fontFamily = EDITOR_FONTS[key];
+  });
+
+  // Keep editor focus/selection intact when opening or selecting font/size menus
+  el.popFont.querySelector('summary')?.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+  el.popSize.querySelector('summary')?.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+  el.fontMenu.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+  el.sizeMenu.addEventListener('mousedown', (e) => {
+    e.preventDefault();
   });
 
   // Menu clicks
@@ -162,27 +145,40 @@ export function initEditorUI() {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const v = (b as HTMLButtonElement).dataset['font'];
-    if (v) applyFont(v);
+    if (v) {
+      if (hasEditorSelection()) applyEditorFont(v);
+      else applyFont(v);
+    }
     el.popFont.open = false;
   });
   el.sizeMenu.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const v = (b as HTMLButtonElement).dataset['size'];
-    if (v) applySize(v);
+    if (v) {
+      if (hasEditorSelection()) applyEditorSize(v);
+      else applySize(v);
+    }
     el.popSize.open = false;
   });
   el.btnTheme.addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
+  el.btnBold.innerHTML = icons.bold;
+  el.btnBold.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+  el.btnBold.addEventListener('click', () => {
+    toggleEditorBold();
+  });
   el.btnLineNr.innerHTML = icons.lineNr;
   el.btnLineNr.addEventListener('click', () => {
-    applyLineNumbers(el.gutter.style.display === 'none');
+    applyLineNumbers((localStorage.getItem(LINENR_KEY) ?? 'on') !== 'on');
   });
   el.btnWrap.innerHTML = icons.wrap;
   el.btnWrap.addEventListener('click', () => {
-    applyWrap(el.editor.wrap !== 'soft');
+    applyWrap((localStorage.getItem(WRAP_KEY) ?? 'off') !== 'on');
   });
 
   // Close popovers on outside click
@@ -191,14 +187,6 @@ export function initEditorUI() {
     if (!el.popFont.contains(t)) el.popFont.open = false;
     if (!el.popSize.contains(t)) el.popSize.open = false;
     if (!el.popView.contains(t)) el.popView.open = false;
-  });
-
-  // Editor scroll + resize
-  window.addEventListener('resize', () => {
-    if (el.editor.wrap === 'soft') renderGutter();
-  });
-  el.editor.addEventListener('scroll', () => {
-    el.gutterInner.style.transform = `translateY(${-el.editor.scrollTop}px)`;
   });
 
   // Init from global storage

@@ -5,6 +5,10 @@ import { state, ws, saveTimer, clearSaveTimer, setSaveTimer } from './app/state'
 import {
   applyNoteSettings, initEditorUI, scheduleStats, setUpdated, updateStats,
 } from './app/editor';
+import {
+  getEditorValue, initCodeEditor, setEditorPlaceholder, setEditorReadOnly,
+  setEditorValue,
+} from './app/codeEditor';
 import { setStatus, showToast, updateTitle } from './app/status';
 import { initPasswordModal, openModal, updatePwdIndicator } from './app/passwordModal';
 import { initViewMenu } from './app/viewAs';
@@ -25,6 +29,12 @@ el.host.textContent = location.host;
 
 // ---------- Feature init ----------
 initEditorUI();
+initCodeEditor(el.editor, () => {
+  scheduleStats();
+  setStatus('saving');
+  clearSaveTimer();
+  setSaveTimer(window.setTimeout(persist, 400));
+});
 initPasswordModal({ onUnlocked: (u) => applyLoadedNote(u) });
 initViewMenu();
 initShare();
@@ -71,7 +81,8 @@ ws.listen((msg) => {
 });
 
 function persist() {
-  const text = el.editor.value;
+  clearSaveTimer();
+  const text = getEditorValue();
   if (ws.send(text)) {
     unackedSaves++;
     setStatus('saving');
@@ -81,12 +92,6 @@ function persist() {
 }
 
 // ---------- Editor input ----------
-el.editor.addEventListener('input', () => {
-  scheduleStats();
-  setStatus('saving');
-  clearSaveTimer();
-  setSaveTimer(window.setTimeout(persist, 400));
-});
 
 // Cmd/Ctrl-S → force flush
 window.addEventListener('keydown', (e) => {
@@ -100,9 +105,9 @@ window.addEventListener('keydown', (e) => {
 // ---------- Boot / note loading ----------
 function applyLoadedNote(n: Note) {
   el.key.value = n.noteKey;
-  el.editor.value = n.content;
-  el.editor.readOnly = n.locked;
-  el.editor.placeholder = n.locked ? '🔒 locked — enter password' : 'Start typing…';
+  setEditorValue(n.content);
+  setEditorReadOnly(n.locked);
+  setEditorPlaceholder(n.locked ? '🔒 locked — enter password' : 'Start typing…');
   applyNoteSettings(n.noteKey);
   setUpdated(n.lastUpdateTs);
   updateStats();
@@ -123,16 +128,16 @@ async function bootShare(roUrl: string) {
     state.note = n;
     el.key.value = n.noteKey;
     el.key.readOnly = true;
-    el.editor.value = n.content;
-    el.editor.readOnly = true;
-    el.editor.placeholder = '';
+    setEditorValue(n.content);
+    setEditorReadOnly(true);
+    setEditorPlaceholder('');
     applyNoteSettings(n.noteKey);
     setUpdated(n.lastUpdateTs);
     updateStats();
     setStatus('');
   } catch {
-    el.editor.value = 'Share link not found.';
-    el.editor.readOnly = true;
+    setEditorValue('Share link not found.');
+    setEditorReadOnly(true);
     setStatus('closed');
   }
 }

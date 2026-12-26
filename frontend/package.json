@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "@types/http-proxy": "^1.17.17",
     "concurrently": "^10.0.3",
     "http-proxy": "^1.18.1",
@@ -22,6 +23,9 @@
     "fsevents@2.3.3": true
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "highlight.js": "^11.11.1",
     "marked": "^18.0.7",
     "marked-highlight": "^2.2.4"
